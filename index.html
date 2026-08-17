@@ -659,26 +659,51 @@ async function initBlowDetection() {
 
 function detectBlow() {
   if (!blowDetectionActive || candlesBlown) return;
-  analyser.getByteFrequencyData(dataArray);
-  let sum = 0;
-  for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
-  const avg = sum / dataArray.length;
 
-  if (avg > 40) {
-    blowProgress += (avg - 40) / 200;
-    document.getElementById('blowIndicator').textContent = '🌬️ 더 세게 불어주세요!';
-  } else {
-    blowProgress = Math.max(0, blowProgress - 0.5);
-    if (blowProgress < 10) document.getElementById('blowIndicator').textContent = '🎤 후~ 불어주세요!';
+  analyser.getByteFrequencyData(dataArray);
+
+  let sum = 0;
+  for (let i = 0; i < dataArray.length; i++) {
+    sum += dataArray[i];
   }
 
-  document.getElementById('blowBar').style.width = Math.min(100, blowProgress) + '%';
+  const avg = sum / dataArray.length;
 
-  if (blowProgress > 20) blowCandle('candle1');
-  if (blowProgress > 35) blowCandle('candle5');
-  if (blowProgress > 50) blowCandle('candle2');
-  if (blowProgress > 65) blowCandle('candle4');
-  if (blowProgress > 80) { blowCandle('candle3'); blowOutComplete(); return; }
+  /*
+    촛불 끄기 민감도 설정
+    숫자를 낮출수록 더 쉽게 꺼집니다.
+  */
+  const BLOW_THRESHOLD = 25;      // 기존 40 → 25로 완화
+  const COMPLETE_PROGRESS = 55;   // 기존 80 → 55로 완화
+
+  if (avg > BLOW_THRESHOLD) {
+    // 기존보다 진행도가 훨씬 빠르게 차도록 변경
+    blowProgress += (avg - BLOW_THRESHOLD) / 80 + 1.2;
+    document.getElementById('blowIndicator').textContent = '🌬️ 좋아요! 조금만 더 불어주세요!';
+  } else {
+    // 진행도 감소도 느리게 해서 중간에 끊겨도 덜 힘들게
+    blowProgress = Math.max(0, blowProgress - 0.25);
+
+    if (blowProgress < 8) {
+      document.getElementById('blowIndicator').textContent = '🎤 가볍게 후~ 불어주세요!';
+    }
+  }
+
+  // 진행바는 COMPLETE_PROGRESS 기준으로 100% 표시
+  const barWidth = Math.min(100, (blowProgress / COMPLETE_PROGRESS) * 100);
+  document.getElementById('blowBar').style.width = barWidth + '%';
+
+  // 촛불이 더 빨리 하나씩 꺼지도록 기준 완화
+  if (blowProgress > 10) blowCandle('candle1');
+  if (blowProgress > 20) blowCandle('candle5');
+  if (blowProgress > 30) blowCandle('candle2');
+  if (blowProgress > 40) blowCandle('candle4');
+
+  if (blowProgress > 50) {
+    blowCandle('candle3');
+    blowOutComplete();
+    return;
+  }
 
   requestAnimationFrame(detectBlow);
 }
