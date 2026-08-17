@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title> 생신 축하드려요</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700;900&family=Gaegu:wght@300;400;700&display=swap');
+
+:root {
+  --warm-bg: #FFF8F0;
+  --soft-pink: #FFE4E1;
+  --gold: #D4A574;
+  --deep-gold: #B8860B;
+  --warm-brown: #8B7355;
+  --cream: #FFF5E6;
+}
+
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%; min-height: 100vh; overflow-x: hidden;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--warm-bg);
+}
+
+/* ===== PAGE SYSTEM ===== */
+.page {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  opacity: 0; pointer-events: none; transform: translateY(30px);
+  overflow-y: auto; overflow-x: hidden; padding: 20px;
+}
+.page.active {
+  opacity: 1; pointer-events: all; transform: translateY(0);
+}
+.page.exit {
+  opacity: 0; transform: translateY(-30px);
+}
+
+/* ===== FLOATING PARTICLES ===== */
+.particles-container {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; overflow: hidden;
+}
+.particle {
+  position: absolute; border-radius: 50%; opacity: 0.3;
+  animation: floatUp linear infinite;
+}
+@keyframes floatUp {
+  0% { transform: translateY(100vh) rotate(0deg) scale(0); opacity: 0; }
+  10% { opacity: 0.4; transform: translateY(90vh) rotate(36deg) scale(1); }
+  90% { opacity: 0.2; }
+  100% { transform: translateY(-10vh) rotate(360deg) scale(0.5); opacity: 0; }
+}
+
+/* ===== PAGE 1: WELCOME ===== */
+#page1 {
+  background: linear-gradient(135deg, #FFF8F0 0%, #FFE8D6 50%, #FFD6BA 100%);
+}
+.welcome-content { text-align: center; z-index: 1; }
+.welcome-emoji {
+  font-size: 60px; margin-bottom: 20px;
+  animation: gentleBounce 2s ease-in-out infinite;
+}
+@keyframes gentleBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+.welcome-title {
+  font-family: 'Gaegu', cursive; font-size: 32px; font-weight: 700;
+  color: var(--warm-brown); margin-bottom: 10px;
+  animation: fadeInUp 1s ease 0.3s both;
+}
+.welcome-sub {
+  font-size: 16px; color: var(--gold); font-weight: 300;
+  margin-bottom: 40px; animation: fadeInUp 1s ease 0.6s both;
+}
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.start-btn {
+  background: linear-gradient(135deg, var(--gold), var(--deep-gold));
+  color: white; border: none; padding: 16px 48px; border-radius: 50px;
+  font-size: 18px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700;
+  cursor: pointer; animation: fadeInUp 1s ease 0.9s both, pulse 2s ease-in-out 2s infinite;
+  box-shadow: 0 8px 30px rgba(212,165,116,0.4);
+  transition: transform 0.2s ease;
+}
+.start-btn:active { transform: scale(0.95); }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 8px 30px rgba(212,165,116,0.4); }
+  50% { box-shadow: 0 8px 40px rgba(212,165,116,0.7); }
+}
+
+/* ===== PAGE 2: ENVELOPE ===== */
+#page2 {
+  background: linear-gradient(180deg, #FFF5E6 0%, #FFECD2 100%);
+}
+.envelope-wrapper { position: relative; z-index: 1; text-align: center; }
+.envelope-instruction {
+  font-family: 'Gaegu', cursive; font-size: 20px; color: var(--warm-brown);
+  margin-bottom: 30px; animation: fadeInUp 0.8s ease both;
+}
+.envelope {
+  width: 260px; height: 180px; margin: 0 auto; position: relative; cursor: pointer;
+  perspective: 800px;
+}
+.envelope-body {
+  width: 100%; height: 100%; background: linear-gradient(135deg, #F5E6D3, #EDD9C4);
+  border-radius: 8px; position: relative; box-shadow: 0 10px 40px rgba(139,115,85,0.2);
+  overflow: hidden;
+}
+.envelope-flap {
+  position: absolute; top: 0; left: 0; width: 100%; height: 50%;
+  background: linear-gradient(180deg, #E8D5BF, #DCC8B0);
+  clip-path: polygon(0 0, 50% 100%, 100% 0);
+  transform-origin: top center; transition: transform 0.8s ease;
+  z-index: 2;
+}
+.envelope.opened .envelope-flap { transform: rotateX(180deg); }
+.envelope-heart {
+  position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%);
+  font-size: 30px; z-index: 3; transition: opacity 0.3s ease;
+}
+.envelope.opened .envelope-heart { opacity: 0; }
+.letter-preview {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  width: 220px; height: 60px; background: white; border-radius: 4px;
+  transition: transform 0.8s ease 0.4s;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Gaegu', cursive; font-size: 14px; color: var(--warm-brown);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.envelope.opened .letter-preview { transform: translateX(-50%) translateY(-120px); }
+
+/* ===== PAGE 3: CAKE ===== */
+#page3 {
+  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+}
+.cake-scene { text-align: center; z-index: 1; position: relative; }
+.cake-title {
+  font-family: 'Gaegu', cursive; font-size: 24px; color: #FFD700;
+  margin-bottom: 10px; animation: fadeInUp 0.8s ease both;
+}
+.cake-instruction {
+  font-size: 14px; color: rgba(255,255,255,0.7); margin-bottom: 30px;
+  animation: fadeInUp 0.8s ease 0.3s both;
+}
+.blow-indicator {
+  font-size: 13px; color: rgba(255,215,0,0.8); margin-bottom: 15px;
+  animation: fadeInUp 0.8s ease 0.4s both; min-height: 20px;
+}
+.blow-bar-container {
+  width: 200px; height: 8px; background: rgba(255,255,255,0.1);
+  border-radius: 4px; margin: 0 auto 20px; overflow: hidden;
+  animation: fadeInUp 0.8s ease 0.5s both;
+}
+.blow-bar {
+  height: 100%; width: 0%; background: linear-gradient(90deg, #FFD700, #FF6B35);
+  border-radius: 4px; transition: width 0.15s ease;
+}
+
+/* CAKE */
+.cake-container {
+  position: relative; width: 280px; height: 320px; margin: 0 auto;
+}
+.cake-svg { width: 100%; height: 100%; overflow: visible; }
+
+/* Realistic candle flames - subtle sway */
+.flame-group {
+  transform-origin: center bottom;
+}
+.flame-outer {
+  animation: flameSway 1.2s ease-in-out infinite alternate;
+}
+.flame-inner {
+  animation: flameSway 0.9s ease-in-out infinite alternate-reverse;
+}
+.flame-core {
+  animation: flameCore 0.7s ease-in-out infinite alternate;
+}
+@keyframes flameSway {
+  0% { transform: skewX(-1deg) scaleY(1); }
+  30% { transform: skewX(0.5deg) scaleY(1.03); }
+  60% { transform: skewX(-0.8deg) scaleY(0.97); }
+  100% { transform: skewX(1deg) scaleY(1.01); }
+}
+@keyframes flameCore {
+  0% { opacity: 0.95; }
+  50% { opacity: 1; }
+  100% { opacity: 0.9; }
+}
+.flame-glow {
+  animation: glowPulse 1.5s ease-in-out infinite alternate;
+}
+@keyframes glowPulse {
+  0% { opacity: 0.15; }
+  100% { opacity: 0.25; }
+}
+
+/* Blown state */
+.candle-unit.blown .flame-group { display: none; }
+.candle-unit .smoke-trail { opacity: 0; }
+.candle-unit.blown .smoke-trail {
+  opacity: 1; animation: smokeRise 2.5s ease forwards;
+}
+@keyframes smokeRise {
+  0% { opacity: 0.6; transform: translateY(0) scaleX(1); }
+  40% { opacity: 0.4; }
+  100% { opacity: 0; transform: translateY(-25px) scaleX(1.8); }
+}
+
+.blow-btn {
+  display: none; margin-top: 20px;
+  background: linear-gradient(135deg, #FFD700, #FF6B35);
+  color: white; border: none; padding: 14px 40px; border-radius: 50px;
+  font-size: 16px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700;
+  cursor: pointer; box-shadow: 0 8px 30px rgba(255,107,53,0.3);
+}
+.blow-btn.show { display: inline-block; animation: fadeInUp 0.5s ease both; }
+.skip-blow-btn {
+  display: none; margin-top: 15px;
+  background: transparent; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.2);
+  padding: 10px 30px; border-radius: 50px; font-size: 13px;
+  font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+}
+.skip-blow-btn.show { display: inline-block; }
+
+/* ===== TRANSITION OVERLAY ===== */
+.transition-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: radial-gradient(circle, #1a1a2e, #000);
+  z-index: 100; display: flex; align-items: center; justify-content: center;
+  flex-direction: column; opacity: 0; pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+.transition-overlay.active { opacity: 1; pointer-events: all; }
+.transition-wish {
+  font-family: 'Gaegu', cursive; font-size: 28px; color: #FFD700;
+  text-align: center; opacity: 0; transform: scale(0.8);
+  transition: opacity 1s ease 0.5s, transform 1s ease 0.5s;
+  z-index: 2; position: relative;
+}
+.transition-overlay.active .transition-wish { opacity: 1; transform: scale(1); }
+.firework-canvas {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none;
+}
+
+/* ===== PAGE 4: MEMORIES TIMELINE ===== */
+#page4 {
+  background: linear-gradient(180deg, #FFF8F0 0%, #FFECD2 100%);
+  justify-content: flex-start; padding-top: 40px;
+}
+.memory-section { z-index: 1; text-align: center; width: 100%; max-width: 380px; }
+.memory-title {
+  font-family: 'Gaegu', cursive; font-size: 26px; color: var(--warm-brown);
+  margin-bottom: 5px;
+}
+.memory-sub { font-size: 13px; color: var(--gold); margin-bottom: 25px; }
+.timeline { position: relative; padding-left: 30px; }
+.timeline::before {
+  content: ''; position: absolute; left: 10px; top: 0; bottom: 0; width: 2px;
+  background: linear-gradient(180deg, var(--gold), transparent);
+}
+.timeline-item {
+  position: relative; margin-bottom: 30px; text-align: left;
+  opacity: 0; transform: translateX(-20px);
+  animation: slideIn 0.6s ease forwards;
+}
+.timeline-item:nth-child(1) { animation-delay: 0.2s; }
+.timeline-item:nth-child(2) { animation-delay: 0.5s; }
+.timeline-item:nth-child(3) { animation-delay: 0.8s; }
+.timeline-item:nth-child(4) { animation-delay: 1.1s; }
+@keyframes slideIn {
+  to { opacity: 1; transform: translateX(0); }
+}
+.timeline-dot {
+  position: absolute; left: -25px; top: 5px; width: 12px; height: 12px;
+  background: var(--gold); border-radius: 50%; border: 3px solid var(--cream);
+}
+.timeline-year {
+  font-size: 12px; color: var(--gold); font-weight: 700; margin-bottom: 4px;
+}
+.timeline-content {
+  background: white; border-radius: 12px; padding: 15px;
+  box-shadow: 0 4px 15px rgba(139,115,85,0.1);
+}
+.timeline-text {
+  font-family: 'Gaegu', cursive; font-size: 16px; color: var(--warm-brown); line-height: 1.5;
+}
+.timeline-emoji { font-size: 30px; margin-bottom: 5px; display: block; }
+
+.next-btn {
+  background: linear-gradient(135deg, var(--gold), var(--deep-gold));
+  color: white; border: none; padding: 14px 40px; border-radius: 50px;
+  font-size: 16px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700;
+  cursor: pointer; box-shadow: 0 8px 30px rgba(212,165,116,0.4);
+  margin-top: 10px; margin-bottom: 30px;
+}
+
+/* ===== PAGE 5: FINAL ===== */
+#page5 {
+  background: linear-gradient(135deg, #FFF8F0 0%, #FFE4E1 50%, #FFECD2 100%);
+}
+.final-content { text-align: center; z-index: 1; }
+.final-big-emoji {
+  font-size: 80px; margin-bottom: 15px;
+  animation: heartBeat 1.5s ease-in-out infinite;
+}
+@keyframes heartBeat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.1); }
+  60% { transform: scale(1); }
+}
+.final-title {
+  font-family: 'Gaegu', cursive; font-size: 34px; font-weight: 700;
+  color: var(--warm-brown); margin-bottom: 8px;
+  animation: fadeInUp 1s ease 0.3s both;
+}
+.final-subtitle {
+  font-family: 'Gaegu', cursive; font-size: 20px; color: var(--gold);
+  margin-bottom: 25px; animation: fadeInUp 1s ease 0.6s both;
+}
+.final-message {
+  font-family: 'Gaegu', cursive; font-size: 18px; color: var(--warm-brown);
+  line-height: 2; max-width: 300px; margin: 0 auto 30px;
+  animation: fadeInUp 1s ease 0.9s both;
+}
+.restart-btn {
+  background: transparent; color: var(--gold); border: 2px solid var(--gold);
+  padding: 12px 36px; border-radius: 50px; font-size: 14px;
+  font-family: 'Noto Sans KR', sans-serif; cursor: pointer;
+  animation: fadeInUp 1s ease 1.2s both;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.restart-btn:active { background: var(--gold); color: white; }
+
+#confetti-canvas {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 2;
+}
+</style>
+</head>
+<body>
+
+<div class="particles-container" id="particles"></div>
+
+<!-- PAGE 1: WELCOME -->
+<div class="page active" id="page1">
+  <div class="welcome-content">
+    <div class="welcome-emoji">🎁</div>
+    <div class="welcome-title">47번째<br>생신 축하드려요 !</div>
+    <div class="welcome-sub">열어주세요</div>
+    <button class="start-btn" onclick="goToPage(2)">열어보기</button>
+  </div>
+</div>
+
+<!-- PAGE 2: ENVELOPE -->
+<div class="page" id="page2">
+  <div class="envelope-wrapper">
+    <div class="envelope-instruction">편지가 도착했어요 ✉️<br><span style="font-size:14px;color:rgba(139,115,85,0.6)">터치하여 열어주세요</span></div>
+    <div class="envelope" id="envelope" onclick="openEnvelope()">
+      <div class="envelope-flap"></div>
+      <div class="envelope-heart">❤️</div>
+      <div class="envelope-body">
+        <div class="letter-preview">아버지께 드리는 편지</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 3: CAKE -->
+<div class="page" id="page3">
+  <div class="cake-scene">
+    <div class="cake-title">🎂 케이크가 준비됐어요!</div>
+    <div class="cake-instruction">마이크에 불어서<br>촛불을 꺼주세요!</div>
+    <div class="blow-indicator" id="blowIndicator"></div>
+    <div class="blow-bar-container">
+      <div class="blow-bar" id="blowBar"></div>
+    </div>
+
+    <div class="cake-container">
+      <svg class="cake-svg" viewBox="0 0 280 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFD700" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#FFD700" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Plate -->
+        <ellipse cx="140" cy="290" rx="130" ry="18" fill="#E8D5BF"/>
+
+        <!-- Bottom tier -->
+        <rect x="40" y="230" width="200" height="60" rx="10" fill="#F4A460"/>
+        <rect x="40" y="230" width="200" height="15" rx="8" fill="#FFB347"/>
+        <path d="M60,230 Q60,245 65,250 Q70,230 70,230" fill="#E8967A"/>
+        <path d="M100,230 Q100,250 105,258 Q110,230 110,230" fill="#E8967A"/>
+        <path d="M160,230 Q160,248 165,254 Q170,230 170,230" fill="#E8967A"/>
+        <path d="M200,230 Q200,244 205,248 Q210,230 210,230" fill="#E8967A"/>
+
+        <!-- Top tier -->
+        <rect x="65" y="185" width="150" height="50" rx="8" fill="#FFB6C1"/>
+        <rect x="65" y="185" width="150" height="12" rx="6" fill="#FFC0CB"/>
+        <text x="140" y="220" text-anchor="middle" font-family="Gaegu, cursive" font-size="24" font-weight="700" fill="white">47</text>
+
+        <!-- Decorations -->
+        <circle cx="80" cy="260" r="4" fill="#FF69B4"/>
+        <circle cx="100" cy="265" r="3" fill="#FFD700"/>
+        <circle cx="130" cy="262" r="4" fill="#87CEEB"/>
+        <circle cx="160" cy="258" r="3" fill="#FF69B4"/>
+        <circle cx="190" cy="263" r="4" fill="#FFD700"/>
+        <circle cx="220" cy="260" r="3" fill="#87CEEB"/>
+
+        <!-- Strawberries -->
+        <g transform="translate(90,175)">
+          <ellipse rx="8" ry="9" fill="#FF4444"/>
+          <path d="M-3,-8 Q0,-12 3,-8" stroke="#228B22" stroke-width="2" fill="none"/>
+        </g>
+        <g transform="translate(140,172)">
+          <ellipse rx="8" ry="9" fill="#FF4444"/>
+          <path d="M-3,-8 Q0,-12 3,-8" stroke="#228B22" stroke-width="2" fill="none"/>
+        </g>
+        <g transform="translate(190,175)">
+          <ellipse rx="8" ry="9" fill="#FF4444"/>
+          <path d="M-3,-8 Q0,-12 3,-8" stroke="#228B22" stroke-width="2" fill="none"/>
+        </g>
+
+        <!-- ===== CANDLE 1 ===== -->
+        <g class="candle-unit" id="candle1">
+          <rect x="87" y="150" width="6" height="35" rx="3" fill="#FFE4B5"/>
+          <rect x="88" y="150" width="4" height="35" rx="2" fill="#FFF0D5" opacity="0.5"/>
+          <line x1="90" y1="148" x2="90" y2="152" stroke="#444" stroke-width="0.8"/>
+          <g class="flame-group" transform="translate(90,143)">
+            <circle class="flame-glow" cx="0" cy="0" r="12" fill="url(#glowGrad)"/>
+            <ellipse class="flame-outer" cx="0" cy="-2" rx="4" ry="8" fill="#FF8C00" opacity="0.7"/>
+            <ellipse class="flame-inner" cx="0" cy="-1" rx="2.5" ry="6" fill="#FFC400" opacity="0.9"/>
+            <ellipse class="flame-core" cx="0" cy="1" rx="1.2" ry="3" fill="#FFFDE7"/>
+          </g>
+          <circle class="smoke-trail" cx="90" cy="140" r="2.5" fill="rgba(180,180,180,0.5)"/>
+        </g>
+
+        <!-- ===== CANDLE 2 ===== -->
+        <g class="candle-unit" id="candle2">
+          <rect x="113" y="145" width="6" height="40" rx="3" fill="#FFDAB9"/>
+          <rect x="114" y="145" width="4" height="40" rx="2" fill="#FFE8CC" opacity="0.5"/>
+          <line x1="116" y1="143" x2="116" y2="147" stroke="#444" stroke-width="0.8"/>
+          <g class="flame-group" transform="translate(116,138)">
+            <circle class="flame-glow" cx="0" cy="0" r="12" fill="url(#glowGrad)"/>
+            <ellipse class="flame-outer" cx="0" cy="-2" rx="4" ry="8" fill="#FF8C00" opacity="0.7"/>
+            <ellipse class="flame-inner" cx="0" cy="-1" rx="2.5" ry="6" fill="#FFC400" opacity="0.9"/>
+            <ellipse class="flame-core" cx="0" cy="1" rx="1.2" ry="3" fill="#FFFDE7"/>
+          </g>
+          <circle class="smoke-trail" cx="116" cy="135" r="2.5" fill="rgba(180,180,180,0.5)"/>
+        </g>
+
+        <!-- ===== CANDLE 3 (center) ===== -->
+        <g class="candle-unit" id="candle3">
+          <rect x="137" y="140" width="6" height="45" rx="3" fill="#FFE4B5"/>
+          <rect x="138" y="140" width="4" height="45" rx="2" fill="#FFF0D5" opacity="0.5"/>
+          <line x1="140" y1="138" x2="140" y2="142" stroke="#444" stroke-width="0.8"/>
+          <g class="flame-group" transform="translate(140,132)">
+            <circle class="flame-glow" cx="0" cy="0" r="14" fill="url(#glowGrad)"/>
+            <ellipse class="flame-outer" cx="0" cy="-2" rx="4.5" ry="9" fill="#FF8C00" opacity="0.7"/>
+            <ellipse class="flame-inner" cx="0" cy="-1" rx="2.8" ry="7" fill="#FFC400" opacity="0.9"/>
+            <ellipse class="flame-core" cx="0" cy="1" rx="1.5" ry="3.5" fill="#FFFDE7"/>
+          </g>
+          <circle class="smoke-trail" cx="140" cy="128" r="2.5" fill="rgba(180,180,180,0.5)"/>
+        </g>
+
+        <!-- ===== CANDLE 4 ===== -->
+        <g class="candle-unit" id="candle4">
+          <rect x="161" y="145" width="6" height="40" rx="3" fill="#FFDAB9"/>
+          <rect x="162" y="145" width="4" height="40" rx="2" fill="#FFE8CC" opacity="0.5"/>
+          <line x1="164" y1="143" x2="164" y2="147" stroke="#444" stroke-width="0.8"/>
+          <g class="flame-group" transform="translate(164,138)">
+            <circle class="flame-glow" cx="0" cy="0" r="12" fill="url(#glowGrad)"/>
+            <ellipse class="flame-outer" cx="0" cy="-2" rx="4" ry="8" fill="#FF8C00" opacity="0.7"/>
+            <ellipse class="flame-inner" cx="0" cy="-1" rx="2.5" ry="6" fill="#FFC400" opacity="0.9"/>
+            <ellipse class="flame-core" cx="0" cy="1" rx="1.2" ry="3" fill="#FFFDE7"/>
+          </g>
+          <circle class="smoke-trail" cx="164" cy="135" r="2.5" fill="rgba(180,180,180,0.5)"/>
+        </g>
+
+        <!-- ===== CANDLE 5 ===== -->
+        <g class="candle-unit" id="candle5">
+          <rect x="187" y="150" width="6" height="35" rx="3" fill="#FFE4B5"/>
+          <rect x="188" y="150" width="4" height="35" rx="2" fill="#FFF0D5" opacity="0.5"/>
+          <line x1="190" y1="148" x2="190" y2="152" stroke="#444" stroke-width="0.8"/>
+          <g class="flame-group" transform="translate(190,143)">
+            <circle class="flame-glow" cx="0" cy="0" r="12" fill="url(#glowGrad)"/>
+            <ellipse class="flame-outer" cx="0" cy="-2" rx="4" ry="8" fill="#FF8C00" opacity="0.7"/>
+            <ellipse class="flame-inner" cx="0" cy="-1" rx="2.5" ry="6" fill="#FFC400" opacity="0.9"/>
+            <ellipse class="flame-core" cx="0" cy="1" rx="1.2" ry="3" fill="#FFFDE7"/>
+          </g>
+          <circle class="smoke-trail" cx="190" cy="140" r="2.5" fill="rgba(180,180,180,0.5)"/>
+        </g>
+      </svg>
+    </div>
+
+    <button class="blow-btn" id="blowBtn" onclick="blowOutCandles()">🌬️ 터치하여 촛불 끄기</button>
+    <button class="skip-blow-btn" id="skipBlowBtn" onclick="blowOutCandles()">터치로 끄기</button>
+  </div>
+</div>
+
+<!-- TRANSITION OVERLAY -->
+<div class="transition-overlay" id="transitionOverlay">
+  <canvas class="firework-canvas" id="fireworkCanvas"></canvas>
+  <div class="transition-wish" id="transitionWish">
+    🎉<br>소원을 빌어주세요 !<br><br>
+    <span style="font-size:20px;opacity:0.7">행복한 47번째 생신</span>
+  </div>
+</div>
+
+<!-- PAGE 4: MEMORIES TIMELINE -->
+<div class="page" id="page4">
+  <div class="memory-section">
+    <div class="memory-title">📷 추억의 타임라인</div>
+    <div class="memory-sub">아버지의 소중한 순간들</div>
+
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">1980년</div>
+        <div class="timeline-content">
+          <span class="timeline-emoji">👶</span>
+          <div class="timeline-text">세상에서 가장 멋진 사람이 태어난 해</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">소중한 날</div>
+        <div class="timeline-content">
+          <span class="timeline-emoji">💒</span>
+          <div class="timeline-text">사랑하는 가정을 이루고 행복한 가장이 되다</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">매일매일</div>
+        <div class="timeline-content">
+          <span class="timeline-emoji">💪</span>
+          <div class="timeline-text">가족을 위해 묵묵히 노력하시는 든든한 아버지</div>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">2026년 오늘</div>
+        <div class="timeline-content">
+          <span class="timeline-emoji">🎂</span>
+          <div class="timeline-text">47번째 생신 축하드려요!</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="next-btn" onclick="goToPage(5)" style="margin-top:20px;margin-bottom:40px;">마지막으로 →</button>
+  </div>
+</div>
+
+<!-- PAGE 5: FINAL -->
+<div class="page" id="page5">
+  <div class="final-content">
+    <div class="final-big-emoji">❤️</div>
+    <div class="final-title">생신 축하합니다<br>아버지!</div>
+    <div class="final-subtitle">Happy 47th Birthday 🎉</div>
+    <div class="final-message">
+      언제나 가족의 든든한 버팀목이 되어주셔서<br>
+      진심으로 감사드려요.<br><br>
+      항상 건강하시고,<br>
+      하시는 모든 일에 좋은 일만<br>
+      가득하시길 바래요.<br><br>
+      생신 축하드려요 !
+    </div>
+    <button class="restart-btn" onclick="restart()">다시보기</button>
+  </div>
+</div>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+// ===== PARTICLES =====
+function createParticles() {
+  const container = document.getElementById('particles');
+  const colors = ['#FFD700','#FFB6C1','#87CEEB','#DDA0DD','#F0E68C','#FFA07A'];
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random() * 8 + 4;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.background = colors[Math.floor(Math.random() * colors.length)];
+    p.style.animationDuration = (Math.random() * 10 + 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    container.appendChild(p);
+  }
+}
+createParticles();
+
+// ===== PAGE NAV =====
+let currentPage = 1;
+function goToPage(num) {
+  const oldPage = document.getElementById('page' + currentPage);
+  const newPage = document.getElementById('page' + num);
+  oldPage.classList.remove('active');
+  oldPage.classList.add('exit');
+  setTimeout(() => {
+    oldPage.classList.remove('exit');
+    newPage.classList.add('active');
+    currentPage = num;
+    if (num === 3) initBlowDetection();
+    if (num === 5) startConfetti();
+  }, 400);
+}
+
+// ===== ENVELOPE =====
+let envelopeOpened = false;
+function openEnvelope() {
+  if (envelopeOpened) return;
+  document.getElementById('envelope').classList.add('opened');
+  envelopeOpened = true;
+  setTimeout(() => goToPage(3), 1800);
+}
+
+// ===== BLOW DETECTION =====
+let audioContext, analyser, dataArray, micStream;
+let blowProgress = 0;
+let candlesBlown = false;
+let blowDetectionActive = false;
+
+async function initBlowDetection() {
+  if (candlesBlown) return;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioContext.createMediaStreamSource(micStream);
+    analyser = audioContext.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
+    dataArray = new Uint8Array(analyser.frequencyBinCount);
+    blowDetectionActive = true;
+    document.getElementById('blowIndicator').textContent = '🎤 마이크 준비 완료! 후~ 불어주세요';
+    detectBlow();
+  } catch (e) {
+    document.getElementById('blowIndicator').textContent = '마이크를 사용할 수 없어요';
+    document.getElementById('blowBtn').classList.add('show');
+    document.getElementById('skipBlowBtn').classList.add('show');
+  }
+}
+
+function detectBlow() {
+  if (!blowDetectionActive || candlesBlown) return;
+  analyser.getByteFrequencyData(dataArray);
+  let sum = 0;
+  for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+  const avg = sum / dataArray.length;
+
+  if (avg > 40) {
+    blowProgress += (avg - 40) / 200;
+    document.getElementById('blowIndicator').textContent = '🌬️ 더 세게 불어주세요!';
+  } else {
+    blowProgress = Math.max(0, blowProgress - 0.5);
+    if (blowProgress < 10) document.getElementById('blowIndicator').textContent = '🎤 후~ 불어주세요!';
+  }
+
+  document.getElementById('blowBar').style.width = Math.min(100, blowProgress) + '%';
+
+  if (blowProgress > 20) blowCandle('candle1');
+  if (blowProgress > 35) blowCandle('candle5');
+  if (blowProgress > 50) blowCandle('candle2');
+  if (blowProgress > 65) blowCandle('candle4');
+  if (blowProgress > 80) { blowCandle('candle3'); blowOutComplete(); return; }
+
+  requestAnimationFrame(detectBlow);
+}
+
+function blowCandle(id) { document.getElementById(id).classList.add('blown'); }
+
+function blowOutCandles() {
+  const candles = ['candle1','candle5','candle2','candle4','candle3'];
+  candles.forEach((c, i) => {
+    setTimeout(() => {
+      blowCandle(c);
+      document.getElementById('blowBar').style.width = ((i+1)*20) + '%';
+    }, i * 300);
+  });
+  setTimeout(() => blowOutComplete(), 1600);
+}
+
+function blowOutComplete() {
+  if (candlesBlown) return;
+  candlesBlown = true;
+  blowDetectionActive = false;
+  if (micStream) micStream.getTracks().forEach(t => t.stop());
+  if (audioContext) audioContext.close();
+  document.getElementById('blowIndicator').textContent = '🎉 촛불을 모두 껐어요!';
+  document.getElementById('blowBar').style.width = '100%';
+  setTimeout(() => showTransition(), 1500);
+}
+
+// ===== TRANSITION =====
+function showTransition() {
+  const overlay = document.getElementById('transitionOverlay');
+  overlay.classList.add('active');
+  startFireworks();
+  setTimeout(() => { overlay.classList.remove('active'); goToPage(4); }, 4000);
+}
+
+function startFireworks() {
+  const canvas = document.getElementById('fireworkCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const particles = [];
+  const colors = ['#FFD700','#FF6B35','#FF69B4','#00CED1','#9370DB','#FF4500','#32CD32'];
+
+  function createExplosion(x, y) {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 40; i++) {
+      const angle = (Math.PI * 2 / 40) * i;
+      const speed = Math.random() * 4 + 2;
+      particles.push({ x, y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life: 1, color, size: Math.random()*3+1 });
+    }
+  }
+
+  let frameCount = 0;
+  function animate() {
+    ctx.fillStyle = 'rgba(0,0,0,0.1)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    frameCount++;
+    if (frameCount % 30 === 0 && frameCount < 150) {
+      createExplosion(Math.random()*canvas.width*0.6+canvas.width*0.2, Math.random()*canvas.height*0.4+canvas.height*0.1);
+    }
+    for (let i = particles.length-1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.life -= 0.015;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      ctx.fillStyle = p.color; ctx.globalAlpha = p.life; ctx.fill(); ctx.globalAlpha = 1;
+    }
+    if (frameCount < 250 || particles.length > 0) requestAnimationFrame(animate);
+  }
+
+  setTimeout(() => createExplosion(canvas.width*0.5, canvas.height*0.3), 200);
+  setTimeout(() => createExplosion(canvas.width*0.3, canvas.height*0.25), 600);
+  setTimeout(() => createExplosion(canvas.width*0.7, canvas.height*0.2), 1000);
+  setTimeout(() => createExplosion(canvas.width*0.4, canvas.height*0.15), 1500);
+  setTimeout(() => createExplosion(canvas.width*0.6, canvas.height*0.35), 2000);
+  animate();
+}
+
+// ===== CONFETTI =====
+function startConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const confetti = [];
+  const colors = ['#FFD700','#FF69B4','#87CEEB','#DDA0DD','#FFA07A','#98FB98','#FF6B6B','#4ECDC4'];
+  for (let i = 0; i < 100; i++) {
+    confetti.push({
+      x: Math.random()*canvas.width, y: Math.random()*canvas.height - canvas.height,
+      w: Math.random()*10+5, h: Math.random()*6+3,
+      color: colors[Math.floor(Math.random()*colors.length)],
+      vy: Math.random()*3+1, vx: Math.random()*2-1,
+      rotation: Math.random()*360, rotSpeed: Math.random()*10-5,
+      opacity: Math.random()*0.5+0.5
+    });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confetti.forEach(c => {
+      c.y += c.vy; c.x += c.vx; c.rotation += c.rotSpeed;
+      if (c.y > canvas.height+20) { c.y = -20; c.x = Math.random()*canvas.width; }
+      ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(c.rotation*Math.PI/180);
+      ctx.globalAlpha = c.opacity; ctx.fillStyle = c.color;
+      ctx.fillRect(-c.w/2, -c.h/2, c.w, c.h); ctx.restore();
+    });
+    if (currentPage === 5) requestAnimationFrame(animate);
+  }
+  animate();
+}
+
+// ===== RESTART =====
+function restart() {
+  candlesBlown = false; blowProgress = 0; envelopeOpened = false; blowDetectionActive = false;
+  for (let i = 1; i <= 5; i++) document.getElementById('candle'+i).classList.remove('blown');
+  document.getElementById('envelope').classList.remove('opened');
+  document.getElementById('blowBar').style.width = '0%';
+  document.getElementById('blowIndicator').textContent = '';
+  document.getElementById('blowBtn').classList.remove('show');
+  document.getElementById('skipBlowBtn').classList.remove('show');
+  const cur = document.getElementById('page'+currentPage);
+  cur.classList.remove('active');
+  setTimeout(() => { document.getElementById('page1').classList.add('active'); currentPage = 1; }, 400);
+  const cc = document.getElementById('confetti-canvas');
+  cc.getContext('2d').clearRect(0, 0, cc.width, cc.height);
+}
+
+window.addEventListener('resize', () => {
+  const cc = document.getElementById('confetti-canvas');
+  if (cc) { cc.width = window.innerWidth; cc.height = window.innerHeight; }
+});
+</script>
+</body>
+</html>
